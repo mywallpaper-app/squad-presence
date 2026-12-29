@@ -4,6 +4,7 @@ const empty = { type: 'object', properties: {}, additionalProperties: false }
 
 export default defineAddon({
   id: 'rayandu924/squad-presence',
+  madeWithAi: true,
   systems: ['windows', 'linux'],
   places: ['layer', 'desktop', 'slot', 'overlay'],
   pointer: 'take',
