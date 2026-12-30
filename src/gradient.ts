@@ -66,7 +66,7 @@ export function normalizeGradient(raw: unknown): Gradient {
         typeof s.at === 'number' &&
         Number.isFinite(s.at) &&
         typeof s.color === 'string' &&
-        s.color.trim().length > 0,
+        parseColorRgba(s.color.trim()) !== null,
     )
     .map((s) => ({ at: clamp(s.at, 0, 1), color: s.color.trim() }))
     .sort((a, b) => a.at - b.at)

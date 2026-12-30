@@ -334,16 +334,24 @@ const stopRoomState = mw.room.onState('presence', (pkt) => {
   refreshSquad()
 })
 
+const pokeCooldownByPeer = new Map<string, number>()
+
 const stopRoomPulse = mw.room.onPulse('poke', (pkt) => {
-  if (disposed) return
+  if (disposed || !roomActive || roomPaused) return
   const sender = remotePeers.get(pkt.peer)
-  const senderHandle = sender ? formatHandle(sender.peer.handle) : formatHandle(pkt.peer)
-  if (sender) {
-    ui.triggerPokeEffect(sender.peer.id, texts.wavedBackToast(senderHandle))
-    ui.triggerPokeEffect('__self__')
-  } else {
-    ui.triggerPokeEffect('__self__', texts.wavedBackToast(senderHandle))
+  if (!sender) return
+  const target = typeof pkt.values.target === 'string' ? pkt.values.target.trim() : '*'
+  if (target && target !== '*' && target !== '__self__' && target !== mw.room.cloud.author) {
+    // Directed poke targeting a specific other peer in the room: ignore here.
+    if (remotePeers.has(target)) return
   }
+  const now = performance.now()
+  const prevAt = pokeCooldownByPeer.get(pkt.peer) ?? 0
+  if (now - prevAt < 1500) return
+  pokeCooldownByPeer.set(pkt.peer, now)
+  const senderHandle = formatHandle(sender.peer.handle)
+  ui.triggerPokeEffect(sender.peer.id, texts.wavedBackToast(senderHandle))
+  ui.triggerPokeEffect('__self__')
 })
 
 const stopRoomLeft = mw.room.onPeerLeft((peerId) => {
