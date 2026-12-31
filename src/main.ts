@@ -1,4 +1,4 @@
-import { connect, type Rect, type RoomPeerInfo, type SettingsOf } from '@mywallpaper/sdk'
+import { connect, sanitizeAvatarUrl, type Rect, type RoomPeerInfo, type SettingsOf } from '@mywallpaper/sdk'
 import definition from '../addon.ts'
 import { PREVIEW_AVATARS, formatHandle } from './avatars.ts'
 import { normalizeGradient } from './gradient.ts'
@@ -157,7 +157,7 @@ function buildSquadView(): { members: MemberView[]; modeBadge: RoomModeBadge } {
         handle: entry.peer.handle,
         displayName: formatHandle(entry.peer.handle),
         color: entry.peer.color || '#818cf8',
-        avatarUrl: entry.peer.avatarUrl,
+        avatarUrl: sanitizeAvatarUrl(entry.peer.avatarUrl),
         mood: entry.mood,
         activity: entry.activity,
         isSelf: false,
@@ -417,6 +417,14 @@ const stopCmdPoke = mw.onCommand('poke.squad', () => {
 // Lifecycle hooks (never use window unload)
 const stopSuspend = mw.onSuspend(() => {
   suspended = true
+  if (previewReplyTimer !== null) {
+    window.clearTimeout(previewReplyTimer)
+    previewReplyTimer = null
+  }
+  if (catchRafId !== null) {
+    window.cancelAnimationFrame(catchRafId)
+    catchRafId = null
+  }
   ui.setSuspended(true)
 })
 
